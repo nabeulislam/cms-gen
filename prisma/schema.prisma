@@ -43,8 +43,8 @@ model Problem {
   
   status      String   @default("draft") // draft, ready, exported
 
-  authorId    String
-  author      User     @relation(fields: [authorId], references: [id])
+  authorId    String?
+  author      User?    @relation(fields: [authorId], references: [id])
 
   testcases   TestCase[]
   subtasks    Subtask[]
@@ -124,8 +124,8 @@ model Contest {
   problems    ContestProblem[]
   users       ContestUser[]
   
-  authorId    String
-  author      User     @relation(fields: [authorId], references: [id])
+  authorId    String?
+  author      User?    @relation(fields: [authorId], references: [id])
   
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

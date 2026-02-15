@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -85,6 +86,16 @@ export default function LoginPage() {
               )}
             </Button>
           </form>
+
+          <p className="text-center text-sm text-[#8a8fa3] mt-6">
+            Don&apos;t have an account?{" "}
+            <Link
+              href="/signup"
+              className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors"
+            >
+              Sign up
+            </Link>
+          </p>
         </div>
 
         <p className="text-center text-xs text-[#5a5e73] mt-4">

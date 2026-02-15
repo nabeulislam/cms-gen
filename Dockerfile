@@ -39,4 +39,4 @@ ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 ENV DATABASE_URL="file:/app/data/cms-gen.db"
 
-CMD ["sh", "-c", "node prisma/seed.js; node server.js"]
+CMD ["sh", "-c", "npx prisma db push --skip-generate 2>/dev/null; node prisma/seed.js; node server.js"]

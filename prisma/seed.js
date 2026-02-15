@@ -1,33 +1,16 @@
-// Simple seed script using better-sqlite3 directly
-const { execSync } = require("child_process");
+// Seed script for sample data using better-sqlite3 directly
 const path = require("path");
 
 async function main() {
-  const bcrypt = require("bcryptjs");
   const Database = require("better-sqlite3");
   const crypto = require("crypto");
 
   const dbPath = path.join(__dirname, "..", "dev.db");
   const db = new Database(dbPath);
 
-  const passwordHash = await bcrypt.hash("admin", 10);
   const uuid = () => crypto.randomUUID();
 
-  // Seed admin user
-  let adminId;
-  const existing = db.prepare("SELECT id FROM User WHERE username = ?").get("admin");
-  if (existing) {
-    adminId = existing.id;
-    console.log("Admin user already exists");
-  } else {
-    adminId = uuid();
-    db.prepare(
-      "INSERT INTO User (id, username, password, name, role, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, datetime('now'), datetime('now'))"
-    ).run(adminId, "admin", passwordHash, "Admin", "admin");
-    console.log("Seeded admin user: admin / admin");
-  }
-
-  // Seed sample problems
+  // Seed sample problems (no author required)
   const problems = [
     {
       name: "aplusb",
@@ -95,67 +78,67 @@ async function main() {
 
   const existingProblem = db.prepare("SELECT id FROM Problem WHERE name = ?").get("aplusb");
   if (existingProblem) {
-    console.log("Sample problems already exist, skipping");
-  } else {
-    const problemIds = [];
-    const now = new Date().toISOString();
-
-    for (const p of problems) {
-      const pid = uuid();
-      problemIds.push(pid);
-      db.prepare(
-        `INSERT INTO Problem (id, name, title, taskType, scoreMode, scoreType, timeLimit, memoryLimit, statement, statementFormat, feedbackLevel, numProcesses, status, authorId, createdAt, updatedAt)
-         VALUES (?, ?, ?, ?, 'group_min', 'ScoreTypeGroup', ?, ?, ?, 'markdown', 'full', 1, 'ready', ?, ?, ?)`
-      ).run(pid, p.name, p.title, p.taskType, p.timeLimit, p.memoryLimit, p.statement, adminId, now, now);
-
-      // Subtasks
-      const subtaskIds = {};
-      for (const st of p.subtasks) {
-        const sid = uuid();
-        subtaskIds[st.number] = sid;
-        db.prepare(
-          "INSERT INTO Subtask (id, number, maxScore, description, problemId, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)"
-        ).run(sid, st.number, st.maxScore, st.description, pid, now, now);
-      }
-
-      // Testcases
-      for (let i = 0; i < p.testcases.length; i++) {
-        const tc = p.testcases[i];
-        db.prepare(
-          "INSERT INTO TestCase (id, number, input, output, isExample, problemId, subtaskId, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-        ).run(uuid(), i, tc.input, tc.output, i < 2 ? 1 : 0, pid, subtaskIds[tc.st], now, now);
-      }
-
-      console.log(`  Seeded problem: ${p.name} (${p.testcases.length} tests, ${p.subtasks.length} subtasks)`);
-    }
-
-    // Seed sample contest
-    const contestId = uuid();
-    db.prepare(
-      `INSERT INTO Contest (id, name, title, description, tokenMode, authorId, createdAt, updatedAt)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-    ).run(contestId, "sample-contest", "Sample OI Contest", "A sample contest with 3 problems demonstrating Batch and Output-Only task types.", "infinite", adminId, now, now);
-
-    for (let i = 0; i < problemIds.length; i++) {
-      db.prepare(
-        "INSERT INTO ContestProblem (id, 'order', contestId, problemId) VALUES (?, ?, ?, ?)"
-      ).run(uuid(), i, contestId, problemIds[i]);
-    }
-
-    // Contest users
-    const users = [
-      { username: "contestant1", password: "pass1", first: "Alice", last: "Smith" },
-      { username: "contestant2", password: "pass2", first: "Bob", last: "Jones" },
-      { username: "contestant3", password: "pass3", first: "Charlie", last: "Lee" },
-    ];
-    for (const u of users) {
-      db.prepare(
-        "INSERT INTO ContestUser (id, username, password, firstName, lastName, contestId) VALUES (?, ?, ?, ?, ?, ?)"
-      ).run(uuid(), u.username, u.password, u.first, u.last, contestId);
-    }
-
-    console.log(`  Seeded contest: sample-contest (${problemIds.length} problems, ${users.length} users)`);
+    console.log("Sample data already exists, skipping");
+    db.close();
+    return;
   }
+
+  const problemIds = [];
+  const now = new Date().toISOString();
+
+  for (const p of problems) {
+    const pid = uuid();
+    problemIds.push(pid);
+    db.prepare(
+      `INSERT INTO Problem (id, name, title, taskType, scoreMode, scoreType, timeLimit, memoryLimit, statement, statementFormat, feedbackLevel, numProcesses, status, createdAt, updatedAt)
+       VALUES (?, ?, ?, ?, 'group_min', 'ScoreTypeGroup', ?, ?, ?, 'markdown', 'full', 1, 'ready', ?, ?)`
+    ).run(pid, p.name, p.title, p.taskType, p.timeLimit, p.memoryLimit, p.statement, now, now);
+
+    const subtaskIds = {};
+    for (const st of p.subtasks) {
+      const sid = uuid();
+      subtaskIds[st.number] = sid;
+      db.prepare(
+        "INSERT INTO Subtask (id, number, maxScore, description, problemId, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)"
+      ).run(sid, st.number, st.maxScore, st.description, pid, now, now);
+    }
+
+    for (let i = 0; i < p.testcases.length; i++) {
+      const tc = p.testcases[i];
+      db.prepare(
+        "INSERT INTO TestCase (id, number, input, output, isExample, problemId, subtaskId, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      ).run(uuid(), i, tc.input, tc.output, i < 2 ? 1 : 0, pid, subtaskIds[tc.st], now, now);
+    }
+
+    console.log(`  Seeded problem: ${p.name} (${p.testcases.length} tests, ${p.subtasks.length} subtasks)`);
+  }
+
+  // Seed sample contest (no author required)
+  const contestId = uuid();
+  db.prepare(
+    `INSERT INTO Contest (id, name, title, description, tokenMode, createdAt, updatedAt)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
+  ).run(contestId, "sample-contest", "Sample OI Contest", "A sample contest with 3 problems demonstrating Batch and Output-Only task types.", "infinite", now, now);
+
+  for (let i = 0; i < problemIds.length; i++) {
+    db.prepare(
+      "INSERT INTO ContestProblem (id, 'order', contestId, problemId) VALUES (?, ?, ?, ?)"
+    ).run(uuid(), i, contestId, problemIds[i]);
+  }
+
+  const users = [
+    { username: "contestant1", password: "pass1", first: "Alice", last: "Smith" },
+    { username: "contestant2", password: "pass2", first: "Bob", last: "Jones" },
+    { username: "contestant3", password: "pass3", first: "Charlie", last: "Lee" },
+  ];
+  for (const u of users) {
+    db.prepare(
+      "INSERT INTO ContestUser (id, username, password, firstName, lastName, contestId) VALUES (?, ?, ?, ?, ?, ?)"
+    ).run(uuid(), u.username, u.password, u.first, u.last, contestId);
+  }
+
+  console.log(`  Seeded contest: sample-contest (${problemIds.length} problems, ${users.length} users)`);
+  console.log("\nSample data seeded. Sign up at /signup to create your account.");
 
   db.close();
 }
