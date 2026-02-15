@@ -54,7 +54,90 @@ App available at [http://localhost:3000](http://localhost:3000).
 
 ## 🚀 Live Deployment Guide
 
-### Option 1: VPS / Cloud Server (Recommended)
+### Option 1: Vercel + Turso (Recommended — Free)
+
+The easiest and cheapest way. Vercel hosts the app, Turso hosts the SQLite database in the cloud.
+
+#### Step 1: Create a Turso database (free)
+
+```bash
+# Install Turso CLI
+curl -sSfL https://get.tur.so/install.sh | bash
+
+# Sign up / login
+turso auth signup    # or: turso auth login
+
+# Create a database
+turso db create cms-gen
+
+# Get your database URL
+turso db show cms-gen --url
+# → libsql://cms-gen-yourname.turso.io
+
+# Create an auth token
+turso db tokens create cms-gen
+# → eyJhbG...  (save this!)
+```
+
+#### Step 2: Push schema and seed data to Turso
+
+```bash
+# In your project directory, set env vars temporarily
+export TURSO_DATABASE_URL="libsql://cms-gen-yourname.turso.io"
+export TURSO_AUTH_TOKEN="your-token-here"
+
+# Push schema to Turso
+npx prisma db push
+
+# Seed sample data
+node prisma/seed.js
+```
+
+#### Step 3: Deploy to Vercel
+
+```bash
+# Install Vercel CLI
+npm i -g vercel
+
+# Deploy
+vercel
+
+# Set environment variables
+vercel env add TURSO_DATABASE_URL    # paste: libsql://cms-gen-yourname.turso.io
+vercel env add TURSO_AUTH_TOKEN      # paste: your token
+vercel env add NEXTAUTH_SECRET       # paste: run `openssl rand -base64 32` to generate
+vercel env add NEXTAUTH_URL          # paste: https://your-project.vercel.app
+
+# Redeploy with env vars
+vercel --prod
+```
+
+**Or use the Vercel dashboard:**
+1. Push code to GitHub
+2. Go to [vercel.com](https://vercel.com) → **Import** your repo
+3. Add environment variables in **Settings → Environment Variables**:
+
+| Variable | Value |
+|----------|-------|
+| `TURSO_DATABASE_URL` | `libsql://cms-gen-yourname.turso.io` |
+| `TURSO_AUTH_TOKEN` | Your Turso token |
+| `NEXTAUTH_SECRET` | Random string (`openssl rand -base64 32`) |
+| `NEXTAUTH_URL` | `https://your-project.vercel.app` |
+
+4. Click **Deploy** ✅
+
+#### Free tier limits
+
+| Service | Free Tier |
+|---------|-----------|
+| **Vercel** | 100GB bandwidth, serverless functions, custom domains |
+| **Turso** | 500 databases, 9GB storage, 25M row reads/mo |
+
+That's more than enough for a CMS problem generator.
+
+---
+
+### Option 2: VPS / Cloud Server
 
 Works on any Linux VPS (DigitalOcean, Hetzner, Linode, AWS EC2, Oracle Cloud, etc.).
 
@@ -298,7 +381,9 @@ cmsImportContest contest-directory/
 
 | Environment Variable | Default | Description |
 |---|---|---|
-| `DATABASE_URL` | `file:./dev.db` | SQLite database path |
+| `TURSO_DATABASE_URL` | _(none)_ | Turso database URL (for cloud deployment) |
+| `TURSO_AUTH_TOKEN` | _(none)_ | Turso auth token (for cloud deployment) |
+| `DATABASE_URL` | `file:./dev.db` | SQLite path (local development only, used by Prisma CLI) |
 | `NEXTAUTH_SECRET` | (set in .env) | Secret for session encryption |
 | `NEXTAUTH_URL` | `http://localhost:3000` | App URL for NextAuth |
 

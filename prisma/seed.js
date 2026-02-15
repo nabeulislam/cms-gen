@@ -1,16 +1,48 @@
-// Seed script for sample data using better-sqlite3 directly
+// Seed script — works with both local SQLite (better-sqlite3) and Turso cloud (@libsql/client)
 const path = require("path");
+const crypto = require("crypto");
+
+const uuid = () => crypto.randomUUID();
+
+// DB abstraction: returns { execute(sql, args), close() }
+async function openDb() {
+  const tursoUrl = process.env.TURSO_DATABASE_URL;
+  const tursoToken = process.env.TURSO_AUTH_TOKEN;
+
+  if (tursoUrl && !tursoUrl.startsWith("file:")) {
+    // Turso cloud
+    const { createClient } = require("@libsql/client");
+    const client = createClient({ url: tursoUrl, authToken: tursoToken });
+    return {
+      async execute(sql, args = []) {
+        return client.execute({ sql, args });
+      },
+      async query(sql, args = []) {
+        const result = await client.execute({ sql, args });
+        return result.rows;
+      },
+      close() { client.close(); },
+    };
+  } else {
+    // Local SQLite
+    const Database = require("better-sqlite3");
+    const dbPath = path.join(__dirname, "..", "dev.db");
+    const db = new Database(dbPath);
+    return {
+      async execute(sql, args = []) {
+        return db.prepare(sql).run(...args);
+      },
+      async query(sql, args = []) {
+        return db.prepare(sql).all(...args);
+      },
+      close() { db.close(); },
+    };
+  }
+}
 
 async function main() {
-  const Database = require("better-sqlite3");
-  const crypto = require("crypto");
+  const db = await openDb();
 
-  const dbPath = path.join(__dirname, "..", "dev.db");
-  const db = new Database(dbPath);
-
-  const uuid = () => crypto.randomUUID();
-
-  // Seed sample problems (no author required)
   const problems = [
     {
       name: "aplusb",
@@ -76,8 +108,8 @@ async function main() {
     },
   ];
 
-  const existingProblem = db.prepare("SELECT id FROM Problem WHERE name = ?").get("aplusb");
-  if (existingProblem) {
+  const rows = await db.query("SELECT id FROM Problem WHERE name = ?", ["aplusb"]);
+  if (rows.length > 0) {
     console.log("Sample data already exists, skipping");
     db.close();
     return;
@@ -89,41 +121,45 @@ async function main() {
   for (const p of problems) {
     const pid = uuid();
     problemIds.push(pid);
-    db.prepare(
+    await db.execute(
       `INSERT INTO Problem (id, name, title, taskType, scoreMode, scoreType, timeLimit, memoryLimit, statement, statementFormat, feedbackLevel, numProcesses, status, createdAt, updatedAt)
-       VALUES (?, ?, ?, ?, 'group_min', 'ScoreTypeGroup', ?, ?, ?, 'markdown', 'full', 1, 'ready', ?, ?)`
-    ).run(pid, p.name, p.title, p.taskType, p.timeLimit, p.memoryLimit, p.statement, now, now);
+       VALUES (?, ?, ?, ?, 'group_min', 'ScoreTypeGroup', ?, ?, ?, 'markdown', 'full', 1, 'ready', ?, ?)`,
+      [pid, p.name, p.title, p.taskType, p.timeLimit, p.memoryLimit, p.statement, now, now]
+    );
 
     const subtaskIds = {};
     for (const st of p.subtasks) {
       const sid = uuid();
       subtaskIds[st.number] = sid;
-      db.prepare(
-        "INSERT INTO Subtask (id, number, maxScore, description, problemId, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)"
-      ).run(sid, st.number, st.maxScore, st.description, pid, now, now);
+      await db.execute(
+        "INSERT INTO Subtask (id, number, maxScore, description, problemId, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [sid, st.number, st.maxScore, st.description, pid, now, now]
+      );
     }
 
     for (let i = 0; i < p.testcases.length; i++) {
       const tc = p.testcases[i];
-      db.prepare(
-        "INSERT INTO TestCase (id, number, input, output, isExample, problemId, subtaskId, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
-      ).run(uuid(), i, tc.input, tc.output, i < 2 ? 1 : 0, pid, subtaskIds[tc.st], now, now);
+      await db.execute(
+        "INSERT INTO TestCase (id, number, input, output, isExample, problemId, subtaskId, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [uuid(), i, tc.input, tc.output, i < 2 ? 1 : 0, pid, subtaskIds[tc.st], now, now]
+      );
     }
 
     console.log(`  Seeded problem: ${p.name} (${p.testcases.length} tests, ${p.subtasks.length} subtasks)`);
   }
 
-  // Seed sample contest (no author required)
   const contestId = uuid();
-  db.prepare(
+  await db.execute(
     `INSERT INTO Contest (id, name, title, description, tokenMode, createdAt, updatedAt)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
-  ).run(contestId, "sample-contest", "Sample OI Contest", "A sample contest with 3 problems demonstrating Batch and Output-Only task types.", "infinite", now, now);
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [contestId, "sample-contest", "Sample OI Contest", "A sample contest with 3 problems demonstrating Batch and Output-Only task types.", "infinite", now, now]
+  );
 
   for (let i = 0; i < problemIds.length; i++) {
-    db.prepare(
-      "INSERT INTO ContestProblem (id, 'order', contestId, problemId) VALUES (?, ?, ?, ?)"
-    ).run(uuid(), i, contestId, problemIds[i]);
+    await db.execute(
+      "INSERT INTO ContestProblem (id, [order], contestId, problemId) VALUES (?, ?, ?, ?)",
+      [uuid(), i, contestId, problemIds[i]]
+    );
   }
 
   const users = [
@@ -132,13 +168,14 @@ async function main() {
     { username: "contestant3", password: "pass3", first: "Charlie", last: "Lee" },
   ];
   for (const u of users) {
-    db.prepare(
-      "INSERT INTO ContestUser (id, username, password, firstName, lastName, contestId) VALUES (?, ?, ?, ?, ?, ?)"
-    ).run(uuid(), u.username, u.password, u.first, u.last, contestId);
+    await db.execute(
+      "INSERT INTO ContestUser (id, username, password, firstName, lastName, contestId) VALUES (?, ?, ?, ?, ?, ?)",
+      [uuid(), u.username, u.password, u.first, u.last, contestId]
+    );
   }
 
   console.log(`  Seeded contest: sample-contest (${problemIds.length} problems, ${users.length} users)`);
-  console.log("\nSample data seeded. Sign up at /signup to create your account.");
+  console.log("\nSign up at /signup to create your account (first user = admin).");
 
   db.close();
 }
