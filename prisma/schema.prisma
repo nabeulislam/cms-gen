@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String    @id @default(uuid())
+  username  String    @unique
+  password  String
+  name      String?
+  role      String    @default("user") // "admin" | "user"
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  problems  Problem[]
+}
+
+model Problem {
+  id          String   @id @default(uuid())
+  name        String   @unique // short name, e.g. "aplusb"
+  title       String   // display title, e.g. "A Plus B"
+  taskType    String   @default("Batch") // Batch, OutputOnly, Communication, TwoSteps
+  scoreMode   String   @default("group_min") // group_min, group_mul, group_threshold, sum
+  scoreType   String   @default("ScoreTypeGroup") // ScoreTypeGroup, ScoreTypeGroupMul, ScoreTypeGroupThreshold, ScoreTypeSum
+  timeLimit   Float    @default(1.0) // seconds
+  memoryLimit Int      @default(256) // MB
+  statement   String   @default("") // Markdown + LaTeX
+  
+  // Feedback level
+  feedbackLevel String @default("full") // full, partial, restricted
+  
+  // For communication tasks
+  numProcesses Int     @default(1)
+  
+  status      String   @default("draft") // draft, ready, exported
+
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+
+  testcases   TestCase[]
+  subtasks    Subtask[]
+  attachments Attachment[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Subtask {
+  id          String   @id @default(uuid())
+  number      Int      // subtask number (1-indexed)
+  maxScore    Float    @default(0)
+  description String   @default("")
+  
+  problemId   String
+  problem     Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  testcases   TestCase[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([problemId, number])
+}
+
+model TestCase {
+  id         String  @id @default(uuid())
+  number     Int     // test case number within problem
+  input      String  @default("") // input data
+  output     String  @default("") // expected output
+  isExample  Boolean @default(false)
+  
+  // Generator-based test case
+  generatorArgs String? // arguments for generator, if generated
+  
+  problemId  String
+  problem    Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  
+  subtaskId  String?
+  subtask    Subtask? @relation(fields: [subtaskId], references: [id], onDelete: SetNull)
+  
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([problemId, number])
+}
+
+model Attachment {
+  id          String  @id @default(uuid())
+  filename    String
+  type        String  // "solution", "generator", "checker", "manager", "stub", "grader", "header", "attachment"
+  language    String  @default("cpp") // cpp, c, py, java, pas
+  content     String  @default("") // file content (for code files)
+  filePath    String? // path to uploaded binary file
+  isMain      Boolean @default(false) // is this the main/official solution?
+  
+  problemId   String
+  problem     Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([problemId, filename])
+}
