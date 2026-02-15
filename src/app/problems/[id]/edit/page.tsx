@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft, Download, FileDown } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { MetadataTab } from "@/components/problem/metadata-tab";
 import { StatementTab } from "@/components/problem/statement-tab";
 import { TestCasesTab } from "@/components/problem/testcases-tab";
 import { CodeTab } from "@/components/problem/code-tab";
+import { exportProblemPDF } from "@/lib/pdf-export";
 
 interface ProblemFull {
   id: string;
@@ -71,6 +72,28 @@ export default function ProblemEditPage({ params }: { params: Promise<{ id: stri
     }
   }
 
+  async function handleExportPDF() {
+    // Render the statement to HTML using a hidden preview element
+    const previewEl = document.getElementById("pdf-statement-preview");
+    if (!previewEl) {
+      toast.error("Statement preview not available");
+      return;
+    }
+    try {
+      await exportProblemPDF({
+        title: problem!.title,
+        name: problem!.name,
+        taskType: problem!.taskType,
+        timeLimit: problem!.timeLimit,
+        memoryLimit: problem!.memoryLimit,
+        statementHtml: previewEl.innerHTML,
+      });
+      toast.success("PDF exported");
+    } catch {
+      toast.error("PDF export failed");
+    }
+  }
+
   if (loading || !problem) {
     return (
       <div className="flex items-center justify-center h-full">
@@ -106,10 +129,16 @@ export default function ProblemEditPage({ params }: { params: Promise<{ id: stri
             <p className="text-sm text-[#5a5e73] mt-0.5">{problem.name}</p>
           </div>
         </div>
-        <Button variant="outline" onClick={exportProblem}>
-          <Download className="mr-2 h-4 w-4" />
-          Export ZIP
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={handleExportPDF}>
+            <FileDown className="mr-2 h-4 w-4" />
+            Export PDF
+          </Button>
+          <Button variant="outline" onClick={exportProblem}>
+            <Download className="mr-2 h-4 w-4" />
+            Export ZIP
+          </Button>
+        </div>
       </div>
 
       {/* Tabs */}

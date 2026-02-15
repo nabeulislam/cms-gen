@@ -1,0 +1,120 @@
+================================================================
+  SAMPLE PROBLEM: A + B  (Batch task with Subtasks)
+================================================================
+
+BASIC INFO
+──────────
+  Name (slug):   aplusb
+  Title:         Sum of Two Numbers
+  Task Type:     Batch
+  Time Limit:    1.0 s
+  Memory Limit:  256 MB
+  Score Mode:    group_min   (all tests in a subtask must pass)
+  Score Type:    ScoreTypeGroup
+  Feedback:      full
+
+STATEMENT  (Markdown + LaTeX)
+─────────────────────────────
+## Sum of Two Numbers
+
+You are given two integers $A$ and $B$. Compute their sum.
+
+### Input format
+
+The first line contains two space-separated integers $A$ and $B$.
+
+### Output format
+
+Print a single integer — the value of $A + B$.
+
+### Constraints
+
+- $-10^{18} \le A, B \le 10^{18}$
+
+### Subtask 1 — Small numbers (30 points)
+- $0 \le A, B \le 100$
+
+### Subtask 2 — Medium numbers (30 points)
+- $-10^{6} \le A, B \le 10^{6}$
+
+### Subtask 3 — Full constraints (40 points)
+- $-10^{18} \le A, B \le 10^{18}$
+
+### Examples
+
+| Input   | Output |
+|---------|--------|
+| 2 3     | 5      |
+| -1 1    | 0      |
+
+
+SUBTASKS
+────────
+  Subtask 1:  max_score = 30,  description = "0 ≤ A,B ≤ 100"
+  Subtask 2:  max_score = 30,  description = "-10^6 ≤ A,B ≤ 10^6"
+  Subtask 3:  max_score = 40,  description = "Full constraints"
+
+TEST CASES
+──────────
+  (Assign each test case to a subtask)
+
+  ── Subtask 1 ──
+  TC 1:  input = "2 3\n"          output = "5\n"
+  TC 2:  input = "0 0\n"          output = "0\n"
+  TC 3:  input = "100 100\n"      output = "200\n"
+  TC 4:  input = "1 99\n"         output = "100\n"
+  TC 5:  input = "50 50\n"        output = "100\n"
+
+  ── Subtask 2 ──
+  TC 6:  input = "-1 1\n"         output = "0\n"
+  TC 7:  input = "-1000000 1000000\n"  output = "0\n"
+  TC 8:  input = "999999 1\n"     output = "1000000\n"
+  TC 9:  input = "-500000 -500000\n"   output = "-1000000\n"
+  TC10:  input = "123456 654321\n"     output = "777777\n"
+
+  ── Subtask 3 ──
+  TC11:  input = "1000000000000000000 0\n"    output = "1000000000000000000\n"
+  TC12:  input = "-1000000000000000000 1000000000000000000\n"  output = "0\n"
+  TC13:  input = "999999999999999999 1\n"     output = "1000000000000000000\n"
+  TC14:  input = "-999999999999 -1\n"         output = "-1000000000000\n"
+  TC15:  input = "576460752303423488 576460752303423487\n"     output = "1152921504606846975\n"
+
+
+EXPECTED CMS EXPORT STRUCTURE
+─────────────────────────────
+  aplusb/
+  ├── task.yaml
+  ├── statement/
+  │   └── statement.md
+  ├── gen/
+  │   └── GEN
+  ├── input/
+  │   ├── input1.txt .. input15.txt
+  ├── output/
+  │   ├── output1.txt .. output15.txt
+  ├── sol/
+  ├── check/
+  └── att/
+
+  task.yaml would contain:
+    name: aplusb
+    title: Sum of Two Numbers
+    time_limit: 1.0
+    memory_limit: 268435456
+    task_type: Batch
+    score_type: ScoreTypeGroup
+    score_type_parameters: '[[30,"Subtask 1"],[30,"Subtask 2"],[40,"Subtask 3"]]'
+    feedback_level: full
+    n_input: 15
+
+
+HOW TO CREATE IN CMS-GEN UI
+────────────────────────────
+  1. Go to Problems → New Problem
+  2. Fill in the metadata tab (name, title, limits, Batch type)
+  3. In the Statement tab, paste the markdown above
+  4. In the Test Cases tab:
+     a. Create 3 subtasks with scores 30, 30, 40
+     b. Add test cases under each subtask (paste input/output)
+  5. Click Export → Download ZIP
+  6. Import the ZIP into CMS via cmsImportTask

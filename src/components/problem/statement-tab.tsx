@@ -68,7 +68,7 @@ export function StatementTab({ problem, onUpdate }: StatementTabProps) {
 
       {showPreview ? (
         <Card>
-          <CardContent className="p-6 prose max-w-none">
+          <CardContent id="pdf-statement-preview" className="p-6 prose max-w-none">
             <MarkdownPreview content={statement} />
           </CardContent>
         </Card>
@@ -91,7 +91,7 @@ export function StatementTab({ problem, onUpdate }: StatementTabProps) {
             <CardHeader className="py-3 px-4 border-b border-white/[0.06]">
               <CardTitle className="text-xs uppercase tracking-wider text-[#5a5e73]">Preview</CardTitle>
             </CardHeader>
-            <CardContent className="flex-1 overflow-auto p-4 prose max-w-none">
+            <CardContent id="pdf-statement-preview" className="flex-1 overflow-auto p-4 prose max-w-none">
               <MarkdownPreview content={statement} />
             </CardContent>
           </Card>

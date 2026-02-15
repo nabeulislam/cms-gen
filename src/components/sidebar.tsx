@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   FileCode2,
+  BookOpen,
   LogOut,
   Plus,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { Button } from "@/components/ui/button";
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/problems", label: "Problems", icon: FileCode2 },
+  { href: "/examples", label: "Examples", icon: BookOpen },
 ];
 
 export function Sidebar() {

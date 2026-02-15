@@ -1,0 +1,173 @@
+================================================================
+  SAMPLE PROBLEM: Guess the Matrix  (Output-Only task)
+================================================================
+
+BASIC INFO
+──────────
+  Name (slug):   matrix
+  Title:         Guess the Matrix
+  Task Type:     OutputOnly
+  Time Limit:    0  (not applicable — contestants submit output files)
+  Memory Limit:  0  (not applicable)
+  Score Mode:    group_min
+  Score Type:    ScoreTypeGroup
+  Feedback:      full
+
+STATEMENT  (Markdown + LaTeX)
+─────────────────────────────
+## Guess the Matrix
+
+You are given a series of $N \times N$ matrices. For each test case, the input
+file contains a matrix of integers. Your task is to output the matrix
+**transposed** (rows become columns).
+
+This is an **output-only** problem. You are given the input files in advance.
+For each input file `input{i}.txt`, submit a corresponding `output{i}.txt`.
+
+### Input format
+
+The first line contains a single integer $N$ — the size of the matrix.
+
+The next $N$ lines each contain $N$ space-separated integers — the matrix entries.
+
+### Output format
+
+Print $N$ lines, each containing $N$ space-separated integers — the transposed
+matrix.
+
+### Constraints
+
+- $1 \le N \le 1000$
+- $|a_{i,j}| \le 10^9$
+
+### Subtask 1 — Tiny (40 points)
+- $N \le 3$
+
+### Subtask 2 — Full (60 points)
+- $N \le 1000$
+
+### Example
+
+**Input:**
+```
+3
+1 2 3
+4 5 6
+7 8 9
+```
+
+**Output:**
+```
+1 4 7
+2 5 8
+3 6 9
+```
+
+
+SUBTASKS
+────────
+  Subtask 1:  max_score = 40,  description = "N ≤ 3"
+  Subtask 2:  max_score = 60,  description = "N ≤ 1000"
+
+TEST CASES
+──────────
+  (For output-only, contestants receive input files and submit outputs)
+
+  ── Subtask 1 ──
+  TC 1:
+    input:                     output:
+      1                          1
+      1                          1
+
+  TC 2:
+    input:                     output:
+      2                          2
+      1 2                        1 3
+      3 4                        2 4
+
+  TC 3:
+    input:                     output:
+      3                          3
+      1 2 3                      1 4 7
+      4 5 6                      2 5 8
+      7 8 9                      3 6 9
+
+  ── Subtask 2 ──
+  TC 4:
+    input:                     output:
+      4                          4
+      1  2  3  4                 1  5  9  13
+      5  6  7  8                 2  6  10 14
+      9  10 11 12                3  7  11 15
+      13 14 15 16                4  8  12 16
+
+  TC 5:
+    input:                     output:
+      5                          5
+      1  0  0  0  0              1  0  0  0  0
+      0  1  0  0  0              0  1  0  0  0
+      0  0  1  0  0              0  0  1  0  0
+      0  0  0  1  0              0  0  0  1  0
+      0  0  0  0  1              0  0  0  0  1
+
+  TC 6:  (large case — would be auto-generated or uploaded as files)
+    N = 1000, random matrix values up to 10^9
+
+
+EXPECTED CMS EXPORT STRUCTURE
+─────────────────────────────
+  matrix/
+  ├── task.yaml
+  ├── statement/
+  │   └── statement.md
+  ├── gen/
+  │   └── GEN
+  ├── input/
+  │   ├── input1.txt .. input6.txt
+  ├── output/
+  │   ├── output1.txt .. output6.txt
+  ├── att/
+  │   ├── input1.txt   ← copies of inputs given to contestants
+  │   ├── input2.txt
+  │   └── ...
+  ├── sol/
+  └── check/
+
+  task.yaml would contain:
+    name: matrix
+    title: Guess the Matrix
+    time_limit: 0
+    memory_limit: 0
+    task_type: OutputOnly
+    score_type: ScoreTypeGroup
+    score_type_parameters: '[[40,"Subtask 1"],[60,"Subtask 2"]]'
+    feedback_level: full
+    n_input: 6
+
+  KEY DIFFERENCE for OutputOnly tasks:
+    - Contestants do NOT submit source code
+    - Contestants receive the input files (in att/ folder)
+    - They submit output files (output1.txt, output2.txt, ...)
+    - No time/memory limits apply (set to 0)
+    - CMS evaluates by comparing submitted outputs with expected outputs
+
+
+HOW TO CREATE IN CMS-GEN UI
+────────────────────────────
+  1. Go to Problems → New Problem
+  2. Metadata tab:
+     - Name: matrix, Title: Guess the Matrix
+     - Task Type: OutputOnly
+     - Time/Memory: 0 (or leave default — ignored for output-only)
+  3. Statement tab: paste the markdown above
+  4. Test Cases tab:
+     a. Create 2 subtasks with scores 40, 60
+     b. Add test cases:
+        - For small cases, paste input/output directly
+        - For large cases, upload input/output files
+  5. Click Export → Download ZIP
+  6. Import into CMS via cmsImportTask
+
+  NOTE: For output-only tasks, CMS expects the input files to also be
+  placed in the att/ directory so contestants can download them.
+  The export engine handles this automatically.
