@@ -4,16 +4,16 @@ A web UI for creating and exporting problems for [CMS (Contest Management System
 
 ## Features
 
-- **Problem Editor** — Create problems with a step-by-step tabbed interface (metadata, statement, test cases, code files)
+- **Problem Editor** — Tabbed interface for metadata, statement, test cases, and code files
+- **Contest Builder** — Combine problems into contests, manage contestant accounts, export full contest packages
 - **All CMS Task Types** — Batch, OutputOnly, Communication, TwoSteps
-- **Markdown + LaTeX** — Write problem statements with live preview and KaTeX math rendering
-- **Code Editor** — Integrated Monaco editor (same as VS Code) for writing solutions, generators, checkers, and graders
-- **File Upload** — Upload code files or write them inline
-- **Test Case Manager** — Add test cases manually or with generator arguments, organize by subtasks
-- **Subtask Support** — Configure subtasks with point allocations and scoring modes
-- **CMS Export** — Export problems as ZIP files ready for `cmsImportTask`
-- **Multi-user Auth** — Simple username/password authentication
-- **Dashboard** — Overview of all problems with search and filtering
+- **Multi-format Statements** — Markdown + LaTeX with live preview, PDF upload, or TeX upload/write
+- **PDF Export** — OI-style problem PDFs for contestants
+- **Code Editor** — Monaco editor (VS Code engine) for solutions, generators, checkers, graders
+- **Test Case Manager** — Manual input/output, generator args, subtask organization
+- **CMS Export** — One-click ZIP export in CMS Italian format, ready for `cmsImportTask` / `cmsImportContest`
+- **Example Problems** — 7 built-in examples covering all CMS task types
+- **User Authentication** — Sign up / sign in (first user gets admin role)
 
 ## Quick Start
 
@@ -32,66 +32,266 @@ npm install
 npx prisma generate
 npx prisma db push
 
-# Seed the admin user (username: admin, password: admin)
+# Seed sample problems and contest
 node prisma/seed.js
 
 # Start the development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and log in with:
-- **Username:** `admin`
-- **Password:** `admin`
+Open [http://localhost:3000](http://localhost:3000) → click **Sign up** to create your account.  
+The first user registered automatically gets **admin** role.
 
-### Docker
+### Docker (Local)
 
 ```bash
 docker compose up -d
 ```
 
-The app will be available at [http://localhost:3000](http://localhost:3000).
+App available at [http://localhost:3000](http://localhost:3000).
+
+---
+
+## 🚀 Live Deployment Guide
+
+### Option 1: VPS / Cloud Server (Recommended)
+
+Works on any Linux VPS (DigitalOcean, Hetzner, Linode, AWS EC2, Oracle Cloud, etc.).
+
+#### Step 1: Set up the server
+
+```bash
+# SSH into your server
+ssh user@your-server-ip
+
+# Install Node.js 20
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install -y nodejs
+
+# Install git
+sudo apt install -y git
+```
+
+#### Step 2: Clone and build
+
+```bash
+git clone https://github.com/YOUR_USERNAME/cms-gen.git
+cd cms-gen
+
+# Install dependencies
+npm ci --production=false
+
+# Create environment file
+cat > .env << 'EOF'
+DATABASE_URL="file:./data/cms-gen.db"
+NEXTAUTH_SECRET="$(openssl rand -base64 32)"
+NEXTAUTH_URL="https://your-domain.com"
+EOF
+
+# Generate a real secret
+sed -i "s|NEXTAUTH_SECRET=.*|NEXTAUTH_SECRET=\"$(openssl rand -base64 32)\"|" .env
+
+# Create data directory
+mkdir -p data
+
+# Generate Prisma client, push schema, seed, and build
+npx prisma generate
+npx prisma db push
+node prisma/seed.js
+npm run build
+```
+
+#### Step 3: Run with PM2 (process manager)
+
+```bash
+# Install PM2
+sudo npm install -g pm2
+
+# Start the app
+pm2 start npm --name "cms-gen" -- start
+
+# Auto-restart on reboot
+pm2 startup
+pm2 save
+```
+
+#### Step 4: Reverse proxy with Nginx + SSL
+
+```bash
+sudo apt install -y nginx certbot python3-certbot-nginx
+
+# Create Nginx config
+sudo tee /etc/nginx/sites-available/cms-gen << 'EOF'
+server {
+    server_name your-domain.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+        client_max_body_size 50M;
+    }
+}
+EOF
+
+sudo ln -s /etc/nginx/sites-available/cms-gen /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+
+# Get free SSL certificate
+sudo certbot --nginx -d your-domain.com
+```
+
+Your app is now live at `https://your-domain.com`!
+
+---
+
+### Option 2: Docker on VPS
+
+```bash
+# On your server
+git clone https://github.com/YOUR_USERNAME/cms-gen.git
+cd cms-gen
+
+# Edit docker-compose.yml — change NEXTAUTH_SECRET and NEXTAUTH_URL
+nano docker-compose.yml
+```
+
+Update `docker-compose.yml`:
+
+```yaml
+services:
+  cms-gen:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=file:/app/data/cms-gen.db
+      - NEXTAUTH_SECRET=your-random-secret-here-use-openssl-rand-base64-32
+      - NEXTAUTH_URL=https://your-domain.com
+    volumes:
+      - cms-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  cms-data:
+```
+
+```bash
+# Build and run
+docker compose up -d
+
+# Then set up Nginx + SSL same as Option 1, Step 4
+```
+
+---
+
+### Option 3: Railway (one-click cloud)
+
+1. Push your code to GitHub
+2. Go to [railway.app](https://railway.app) → **New Project** → **Deploy from GitHub**
+3. Select your `cms-gen` repo
+4. Add environment variables:
+   - `NEXTAUTH_SECRET` = generate with `openssl rand -base64 32`
+   - `NEXTAUTH_URL` = your Railway URL (e.g., `https://cms-gen-production.up.railway.app`)
+   - `DATABASE_URL` = `file:./data/cms-gen.db`
+5. Set build command: `npx prisma generate && npm run build`
+6. Set start command: `npx prisma db push --skip-generate && node prisma/seed.js && npm start`
+7. Railway provides a free domain or you can add a custom domain
+
+---
+
+### Option 4: Fly.io
+
+```bash
+# Install flyctl
+curl -L https://fly.io/install.sh | sh
+
+# Login
+fly auth login
+
+# Launch (creates fly.toml)
+fly launch --name cms-gen
+
+# Set secrets
+fly secrets set NEXTAUTH_SECRET="$(openssl rand -base64 32)"
+fly secrets set NEXTAUTH_URL="https://cms-gen.fly.dev"
+
+# Create persistent volume for SQLite
+fly volumes create cms_data --size 1
+
+# Deploy
+fly deploy
+```
+
+Add to `fly.toml`:
+```toml
+[mounts]
+  source = "cms_data"
+  destination = "/app/data"
+
+[env]
+  DATABASE_URL = "file:/app/data/cms-gen.db"
+```
+
+---
+
+### Important Notes for All Deployments
+
+| Setting | Value | Notes |
+|---------|-------|-------|
+| `NEXTAUTH_SECRET` | Random 32+ char string | **MUST** change from default. Generate with `openssl rand -base64 32` |
+| `NEXTAUTH_URL` | Your full domain URL | Must match your actual domain, including `https://` |
+| `DATABASE_URL` | `file:./data/cms-gen.db` | Use a persistent volume/directory for Docker/Fly |
+| Port | `3000` | Default Next.js port |
+
+### Post-Deployment Checklist
+
+- [ ] Visit your domain and **Sign Up** to create the first account (gets admin role)
+- [ ] Sample problems and a contest are pre-loaded — check the Problems and Contests pages
+- [ ] Test **Export ZIP** on a problem to verify CMS format output
+- [ ] Test **Export Contest** to download a full contest package
+- [ ] Set up daily backups of your SQLite database file
+
+### Backup
+
+```bash
+# Simple backup (cron this daily)
+cp /path/to/data/cms-gen.db /path/to/backups/cms-gen-$(date +%Y%m%d).db
+```
+
+---
 
 ## Usage
 
 ### Creating a Problem
 
-1. Click **"New Problem"** from the sidebar or dashboard
-2. Fill in the problem metadata (name, title, time/memory limits, task type, scoring)
-3. Switch to the **Statement** tab to write the problem statement in Markdown + LaTeX
-4. Add **Test Cases** — manually enter input/output or specify generator arguments
-5. Configure **Subtasks** with point allocations
-6. Add **Code Files** — solutions, generators, checkers, graders using the Monaco editor or file upload
+1. Click **"New Problem"** from the nav bar or dashboard
+2. Fill in metadata (name, title, time/memory limits, task type, scoring)
+3. Write the statement in Markdown + LaTeX, upload a PDF, or write TeX
+4. Add test cases with input/output, organize by subtasks
+5. Add code files (solutions, generators, checkers) via Monaco editor or upload
+
+### Creating a Contest
+
+1. Go to **Contests** → **New Contest**
+2. Add problems from your library
+3. Add contestant usernames and passwords
+4. Click **Export** to download a CMS-ready ZIP with `contest.yaml`
 
 ### Exporting for CMS
 
-Click the **"Export ZIP"** button on any problem to download a ZIP file with the CMS Italian format:
-
-```
-problem-name/
-├── task.yaml            # Problem metadata
-├── statement/
-│   └── statement.md     # Problem statement
-├── gen/
-│   ├── GEN              # Test case generation script
-│   └── generator.cpp    # Generator (if added)
-├── sol/
-│   ├── solution.cpp     # Official solution
-│   └── grader.cpp       # Grader (if needed)
-├── check/
-│   └── checker.cpp      # Custom checker (if added)
-├── cor/
-│   └── manager.cpp      # Manager (Communication tasks)
-├── input/
-│   ├── input0.txt ... inputN.txt
-├── output/
-│   ├── output0.txt ... outputN.txt
-└── att/
-    └── (contestant files)
-```
-
-Import into CMS with:
 ```bash
+# Import a single problem
 cmsImportTask --update-task problem-name/
+
+# Import a full contest
+cmsImportContest contest-directory/
 ```
 
 ## Configuration
@@ -109,49 +309,19 @@ cmsImportTask --update-task problem-name/
 - **NextAuth.js** — Authentication
 - **Monaco Editor** — Code editing (VS Code engine)
 - **KaTeX** — LaTeX math rendering
-- **Tailwind CSS** — Styling
+- **Tailwind CSS v4** — Dark glassmorphism theme
 - **JSZip** — Client-side ZIP generation
+- **html2pdf.js** — OI-style PDF export
 
 ## Development
 
 ```bash
-npm run dev          # Start dev server
+npm run dev          # Start dev server (port 3000)
 npm run build        # Production build
-npm run seed         # Seed admin user
+npm run seed         # Seed sample data
 npm run db:studio    # Open Prisma Studio (DB browser)
 ```
 
 ## License
 
 MIT
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
