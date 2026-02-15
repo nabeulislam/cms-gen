@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Plus, Search, Download, Trash2, Edit, FileCode2 } from "lucide-react";
+import { QuickNav } from "@/components/quick-nav";
 import toast from "react-hot-toast";
 
 interface Problem {
@@ -84,6 +85,7 @@ export default function ProblemsPage() {
 
   return (
     <div className="p-6 lg:p-8">
+      <QuickNav />
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-[#f0f0f5] tracking-tight">Problems</h1>

@@ -13,6 +13,7 @@ import { StatementTab } from "@/components/problem/statement-tab";
 import { TestCasesTab } from "@/components/problem/testcases-tab";
 import { CodeTab } from "@/components/problem/code-tab";
 import { exportProblemPDF } from "@/lib/pdf-export";
+import { QuickNav } from "@/components/quick-nav";
 
 interface ProblemFull {
   id: string;
@@ -110,6 +111,7 @@ export default function ProblemEditPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="p-6 lg:p-8">
+      <QuickNav />
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-4 min-w-0">

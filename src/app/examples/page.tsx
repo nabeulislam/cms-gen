@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Cog,
 } from "lucide-react";
+import { QuickNav } from "@/components/quick-nav";
 
 type Category = "all" | "batch" | "outputonly" | "communication" | "checker" | "grader";
 
@@ -77,6 +78,7 @@ export default function ExamplesPage() {
 
   return (
     <div className="p-6 lg:p-8 max-w-5xl">
+      <QuickNav />
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">

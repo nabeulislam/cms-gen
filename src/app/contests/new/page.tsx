@@ -12,6 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft } from "lucide-react";
 import { slugify } from "@/lib/utils";
 import toast from "react-hot-toast";
+import { QuickNav } from "@/components/quick-nav";
 
 const tokenModes = [
   { value: "infinite", label: "Infinite" },
@@ -64,6 +65,7 @@ export default function NewContestPage() {
 
   return (
     <div className="p-6 lg:p-8 max-w-2xl mx-auto">
+      <QuickNav />
       <div className="flex items-center gap-3 mb-6">
         <Link href="/contests">
           <Button variant="ghost" size="icon">

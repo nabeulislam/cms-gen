@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Plus, Trash2, Edit, Download, Trophy } from "lucide-react";
+import { QuickNav } from "@/components/quick-nav";
 import { formatDate } from "@/lib/utils";
 import toast from "react-hot-toast";
 
@@ -71,6 +72,7 @@ export default function ContestsPage() {
 
   return (
     <div className="p-6 lg:p-8">
+      <QuickNav />
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-[#f0f0f5] tracking-tight">Contests</h1>

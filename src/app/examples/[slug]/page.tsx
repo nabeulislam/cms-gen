@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import dynamic from "next/dynamic";
+import { QuickNav } from "@/components/quick-nav";
 
 const MarkdownPreview = dynamic(
   () => import("@/components/editor/markdown-preview"),
@@ -60,12 +61,13 @@ export default function ExampleDetailPage({
 
   async function handleUseAsTemplate() {
     try {
+      const suffix = Math.random().toString(36).slice(2, 6);
       const res = await fetch("/api/problems", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: problem!.name + "-copy",
-          title: problem!.title + " (Copy)",
+          name: `${problem!.name}-${suffix}`,
+          title: `${problem!.title} (Copy)`,
           taskType: problem!.taskType,
           timeLimit: problem!.timeLimit,
           memoryLimit: problem!.memoryLimit,
@@ -122,6 +124,7 @@ export default function ExampleDetailPage({
 
   return (
     <div className="p-6 lg:p-8 max-w-5xl">
+      <QuickNav />
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-4 min-w-0">

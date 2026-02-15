@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
   }
 
   const body = await req.json();
-  const { name, title, taskType, scoreMode, scoreType, timeLimit, memoryLimit, feedbackLevel, numProcesses } = body;
+  const { name, title, taskType, scoreMode, scoreType, timeLimit, memoryLimit, feedbackLevel, numProcesses, statement, statementFormat } = body;
 
   if (!name || !title) {
     return NextResponse.json({ error: "Name and title are required" }, { status: 400 });
@@ -66,6 +66,8 @@ export async function POST(req: NextRequest) {
       memoryLimit: memoryLimit || 256,
       feedbackLevel: feedbackLevel || "full",
       numProcesses: numProcesses || 1,
+      statement: statement || "",
+      statementFormat: statementFormat || "markdown",
       authorId: session.user.id,
     },
   });

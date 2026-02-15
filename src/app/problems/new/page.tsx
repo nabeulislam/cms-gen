@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import toast from "react-hot-toast";
+import { QuickNav } from "@/components/quick-nav";
 import { slugify } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -75,6 +76,7 @@ export default function NewProblemPage() {
 
   return (
     <div className="p-6 lg:p-8 max-w-2xl mx-auto">
+      <QuickNav />
       <div className="flex items-center gap-3 mb-6">
         <Link href="/problems">
           <Button variant="ghost" size="icon">
