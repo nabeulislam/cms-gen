@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   FileCode2,
   BookOpen,
+  Trophy,
   LogOut,
   Plus,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import { Button } from "@/components/ui/button";
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/problems", label: "Problems", icon: FileCode2 },
+  { href: "/contests", label: "Contests", icon: Trophy },
   { href: "/examples", label: "Examples", icon: BookOpen },
 ];
 

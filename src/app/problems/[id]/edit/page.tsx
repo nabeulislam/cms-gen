@@ -24,6 +24,9 @@ interface ProblemFull {
   timeLimit: number;
   memoryLimit: number;
   statement: string;
+  statementFormat: string;
+  statementPdf: string | null;
+  statementTex: string | null;
   feedbackLevel: string;
   numProcesses: number;
   status: string;

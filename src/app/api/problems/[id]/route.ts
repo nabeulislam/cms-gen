@@ -25,7 +25,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  return NextResponse.json(problem);
+  // Convert Bytes to base64 for JSON transport
+  const response: any = { ...problem };
+  if (problem.statementPdf) {
+    response.statementPdf = Buffer.from(problem.statementPdf).toString("base64");
+  }
+
+  return NextResponse.json(response);
 }
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -38,7 +44,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const body = await req.json();
 
   // Remove fields that shouldn't be directly updated
-  const { id: _id, authorId: _aid, author: _a, testcases: _tc, subtasks: _st, attachments: _att, createdAt: _ca, updatedAt: _ua, ...data } = body;
+  const { id: _id, authorId: _aid, author: _a, testcases: _tc, subtasks: _st, attachments: _att, contestProblems: _cp, createdAt: _ca, updatedAt: _ua, ...data } = body;
+
+  // Handle base64 PDF upload
+  if (data.statementPdf && typeof data.statementPdf === "string") {
+    data.statementPdf = Buffer.from(data.statementPdf, "base64");
+  }
 
   const problem = await prisma.problem.update({
     where: { id },

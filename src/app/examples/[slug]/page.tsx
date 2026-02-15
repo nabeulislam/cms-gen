@@ -142,10 +142,24 @@ export default function ExampleDetailPage({
             </p>
           </div>
         </div>
-        <Button onClick={handleUseAsTemplate}>
-          <Copy className="mr-2 h-4 w-4" />
-          Use as Template
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            onClick={() => {
+              navigator.clipboard.writeText(problem.statement).then(
+                () => toast.success("Statement copied to clipboard!"),
+                () => toast.error("Failed to copy statement")
+              );
+            }}
+          >
+            <FileText className="mr-2 h-4 w-4" />
+            Copy Statement
+          </Button>
+          <Button onClick={handleUseAsTemplate}>
+            <Copy className="mr-2 h-4 w-4" />
+            Use as Template
+          </Button>
+        </div>
       </div>
 
       {/* Metadata Bar */}

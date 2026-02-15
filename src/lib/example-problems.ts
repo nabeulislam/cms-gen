@@ -19,6 +19,9 @@ export interface ExampleProblem {
   taskType: "Batch" | "OutputOnly" | "Communication" | "TwoSteps";
   timeLimit: number;
   memoryLimit: number;
+  numProcesses?: number;
+  hasChecker?: boolean;
+  hasGrader?: boolean;
   scoreMode: string;
   scoreType: string;
   feedbackLevel: string;
@@ -237,6 +240,274 @@ Print a single integer — $F_N \\mod (10^9 + 7)$.
       // Subtask 3
       { input: "50\n", output: "586268941\n", subtaskNumber: 3 },
       { input: "1000000000000000000\n", output: "209783453\n", subtaskNumber: 3 },
+    ],
+  },
+  {
+    slug: "checker",
+    name: "closest",
+    title: "Closest Value",
+    taskType: "Batch",
+    timeLimit: 1.0,
+    memoryLimit: 256,
+    hasChecker: true,
+    scoreMode: "group_min",
+    scoreType: "ScoreTypeGroup",
+    feedbackLevel: "full",
+    statement: `## Closest Value
+
+You are given an array of $N$ integers and a target value $T$. Find the element in the array that is **closest** to $T$ (i.e., minimizes $|a_i - T|$).
+
+If multiple elements are equally close to $T$, you may print **any** of them.
+
+> **Note:** This problem uses a **custom checker** because multiple correct answers may exist.
+
+### Input Format
+
+The first line contains two integers $N$ and $T$ — the number of elements and the target value.
+
+The second line contains $N$ space-separated integers $a_1, a_2, \\ldots, a_N$.
+
+### Output Format
+
+Print a single integer — any element from the array that is closest to $T$.
+
+### Constraints
+
+- $1 \\le N \\le 10^5$
+- $-10^9 \\le T \\le 10^9$
+- $-10^9 \\le a_i \\le 10^9$
+
+### Subtask 1 — Small (40 points)
+
+- $1 \\le N \\le 100$
+
+### Subtask 2 — Full Constraints (60 points)
+
+- $1 \\le N \\le 10^5$
+
+### Examples
+
+| Input | Output |
+|-------|--------|
+| \`5 6\\n1 3 5 7 9\` | \`5\` or \`7\` |
+| \`3 0\\n-4 2 -1\` | \`-1\` |
+`,
+    subtasks: [
+      { number: 1, maxScore: 40, description: "N ≤ 100" },
+      { number: 2, maxScore: 60, description: "N ≤ 10^5" },
+    ],
+    testcases: [
+      // Subtask 1
+      { input: "5 6\n1 3 5 7 9\n", output: "7\n", subtaskNumber: 1 },
+      { input: "3 0\n-4 2 -1\n", output: "-1\n", subtaskNumber: 1 },
+      { input: "1 1000000000\n999999999\n", output: "999999999\n", subtaskNumber: 1 },
+      { input: "4 5\n1 5 9 3\n", output: "5\n", subtaskNumber: 1 },
+      // Subtask 2
+      { input: "6 10\n2 8 12 15 3 11\n", output: "11\n", subtaskNumber: 2 },
+    ],
+  },
+  {
+    slug: "grader",
+    name: "sortcount",
+    title: "Sort and Count",
+    taskType: "Batch",
+    timeLimit: 2.0,
+    memoryLimit: 256,
+    hasGrader: true,
+    scoreMode: "group_min",
+    scoreType: "ScoreTypeGroup",
+    feedbackLevel: "full",
+    statement: `## Sort and Count
+
+You must implement a function that counts the number of **inversions** in an array.
+
+An inversion is a pair $(i, j)$ with $i < j$ such that $a_i > a_j$.
+
+### Implementation
+
+You should implement the following function:
+
+\`\`\`cpp
+long long solve(int n, int a[]);
+\`\`\`
+
+- \`n\` — the number of elements in the array.
+- \`a\` — the array of integers (0-indexed).
+- The function should return the number of inversions.
+
+> **Note:** This problem uses a **grader**. You do **not** read input or write output directly. The grader calls your \`solve\` function and handles all I/O.
+
+### Constraints
+
+- $1 \\le N \\le 10^5$
+- $1 \\le a_i \\le 10^9$
+
+### Subtask 1 — Brute Force (50 points)
+
+- $1 \\le N \\le 1000$
+
+### Subtask 2 — Full Constraints (50 points)
+
+- $1 \\le N \\le 10^5$ (requires merge-sort based approach)
+
+### Examples
+
+| Array | Inversions |
+|-------|------------|
+| \`[1, 2, 3]\` | \`0\` |
+| \`[3, 1, 2]\` | \`2\` |
+| \`[5, 4, 3, 2, 1]\` | \`10\` |
+`,
+    subtasks: [
+      { number: 1, maxScore: 50, description: "N ≤ 1000" },
+      { number: 2, maxScore: 50, description: "N ≤ 10^5 (merge-sort)" },
+    ],
+    testcases: [
+      // Subtask 1
+      { input: "3\n1 2 3\n", output: "0\n", subtaskNumber: 1 },
+      { input: "3\n3 1 2\n", output: "2\n", subtaskNumber: 1 },
+      { input: "5\n5 4 3 2 1\n", output: "10\n", subtaskNumber: 1 },
+      // Subtask 2
+      { input: "6\n6 5 4 3 2 1\n", output: "15\n", subtaskNumber: 2 },
+      { input: "4\n1 3 2 4\n", output: "1\n", subtaskNumber: 2 },
+    ],
+  },
+  {
+    slug: "communication",
+    name: "guess",
+    title: "Guess the Number",
+    taskType: "Communication",
+    timeLimit: 1.0,
+    memoryLimit: 256,
+    numProcesses: 1,
+    scoreMode: "group_min",
+    scoreType: "ScoreTypeGroup",
+    feedbackLevel: "full",
+    statement: `## Guess the Number
+
+This is an **interactive** (communication) problem.
+
+The judge has a secret integer $X$ where $1 \\le X \\le N$. Your task is to determine $X$ by asking queries.
+
+### Interaction Protocol
+
+You may send queries of the form:
+
+\`\`\`
+? Y
+\`\`\`
+
+where $1 \\le Y \\le N$. The judge will respond with one of:
+
+- **\`higher\`** — the secret number $X$ is strictly greater than $Y$.
+- **\`lower\`** — the secret number $X$ is strictly less than $Y$.
+- **\`correct\`** — you have found the number ($X = Y$). The interaction ends.
+
+You must find $X$ in at most $\\lceil \\log_2 N \\rceil$ queries. Use **binary search**.
+
+### Constraints
+
+- $1 \\le N \\le 10^6$
+
+### Subtask 1 — Small (40 points)
+
+- $1 \\le N \\le 100$
+
+### Subtask 2 — Full Constraints (60 points)
+
+- $1 \\le N \\le 10^6$
+
+### Example
+
+For $N = 8$ and $X = 5$:
+
+| Query | Response |
+|-------|----------|
+| \`? 4\` | \`higher\` |
+| \`? 6\` | \`lower\` |
+| \`? 5\` | \`correct\` |
+`,
+    subtasks: [
+      { number: 1, maxScore: 40, description: "N ≤ 100" },
+      { number: 2, maxScore: 60, description: "N ≤ 10^6" },
+    ],
+    testcases: [
+      // Subtask 1
+      { input: "10\n5\n", output: "correct\n", subtaskNumber: 1 },
+      { input: "100\n1\n", output: "correct\n", subtaskNumber: 1 },
+      // Subtask 2
+      { input: "1000000\n500000\n", output: "correct\n", subtaskNumber: 2 },
+      { input: "1000000\n999999\n", output: "correct\n", subtaskNumber: 2 },
+    ],
+  },
+  {
+    slug: "outputonly-checker",
+    name: "coloring",
+    title: "Graph Coloring",
+    taskType: "OutputOnly",
+    timeLimit: 0,
+    memoryLimit: 0,
+    hasChecker: true,
+    scoreMode: "group_min",
+    scoreType: "ScoreTypeGroup",
+    feedbackLevel: "full",
+    statement: `## Graph Coloring
+
+You are given an undirected graph with $V$ vertices and $E$ edges. Find a valid **3-coloring** of the graph.
+
+A 3-coloring assigns each vertex a color from $\\{1, 2, 3\\}$ such that no two adjacent vertices share the same color.
+
+This is an **output-only** problem. You are given the input files in advance. For each input file \`input{i}.txt\`, submit a corresponding \`output{i}.txt\`.
+
+> **Note:** A **custom checker** verifies that your coloring is valid (no two adjacent vertices share a color). Multiple valid colorings exist.
+
+### Input Format
+
+The first line contains two integers $V$ and $E$ — the number of vertices and edges.
+
+The next $E$ lines each contain two integers $u$ and $v$ ($1 \\le u, v \\le V$, $u \\ne v$) — an edge of the graph.
+
+### Output Format
+
+Print $V$ lines. The $i$-th line should contain a single integer $c_i \\in \\{1, 2, 3\\}$ — the color assigned to vertex $i$.
+
+### Constraints
+
+- $1 \\le V \\le 1000$
+- $0 \\le E \\le \\frac{V(V-1)}{2}$
+- The graph is guaranteed to be 3-colorable.
+
+### Subtask 1 — Full (100 points)
+
+- All constraints apply.
+
+### Example
+
+**Input:**
+\`\`\`
+4 4
+1 2
+2 3
+3 4
+4 1
+\`\`\`
+
+**Output:**
+\`\`\`
+1
+2
+1
+2
+\`\`\`
+`,
+    subtasks: [
+      { number: 1, maxScore: 100, description: "V ≤ 1000, 3-colorable graph" },
+    ],
+    testcases: [
+      // Subtask 1
+      { input: "4 4\n1 2\n2 3\n3 4\n4 1\n", output: "1\n2\n1\n2\n", subtaskNumber: 1 },
+      { input: "3 3\n1 2\n2 3\n1 3\n", output: "1\n2\n3\n", subtaskNumber: 1 },
+      { input: "5 4\n1 2\n2 3\n3 4\n4 5\n", output: "1\n2\n1\n2\n1\n", subtaskNumber: 1 },
     ],
   },
 ];

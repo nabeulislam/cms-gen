@@ -11,6 +11,9 @@ interface ProblemData {
   timeLimit: number;
   memoryLimit: number;
   statement: string;
+  statementFormat?: string;
+  statementPdf?: Uint8Array | Buffer | null;
+  statementTex?: string | null;
   feedbackLevel: string;
   numProcesses: number;
   subtasks: SubtaskData[];
@@ -131,7 +134,15 @@ export async function exportProblemAsZip(problem: ProblemData): Promise<Blob> {
 
   // statement/
   const statementDir = root.folder("statement")!;
-  statementDir.file("statement.md", problem.statement || "");
+  if (problem.statement) {
+    statementDir.file("statement.md", problem.statement);
+  }
+  if (problem.statementPdf) {
+    statementDir.file("statement.pdf", problem.statementPdf);
+  }
+  if (problem.statementTex) {
+    statementDir.file("statement.tex", problem.statementTex);
+  }
 
   // gen/
   const genDir = root.folder("gen")!;
@@ -197,7 +208,12 @@ export function exportProblemAsDirectory(problem: ProblemData): Map<string, stri
   const prefix = problem.name;
 
   files.set(`${prefix}/task.yaml`, generateTaskYaml(problem));
-  files.set(`${prefix}/statement/statement.md`, problem.statement || "");
+  if (problem.statement) {
+    files.set(`${prefix}/statement/statement.md`, problem.statement);
+  }
+  if (problem.statementTex) {
+    files.set(`${prefix}/statement/statement.tex`, problem.statementTex);
+  }
   files.set(`${prefix}/gen/GEN`, generateGENFile(problem));
 
   const generator = problem.attachments.find((a) => a.type === "generator");

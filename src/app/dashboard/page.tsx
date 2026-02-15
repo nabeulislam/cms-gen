@@ -2,17 +2,18 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FileCode2, CheckCircle2, Clock, Download } from "lucide-react";
+import { FileCode2, CheckCircle2, Clock, Download, Trophy } from "lucide-react";
 import Link from "next/link";
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
 
-  const [totalProblems, draftCount, readyCount, exportedCount] = await Promise.all([
+  const [totalProblems, draftCount, readyCount, exportedCount, totalContests] = await Promise.all([
     prisma.problem.count(),
     prisma.problem.count({ where: { status: "draft" } }),
     prisma.problem.count({ where: { status: "ready" } }),
     prisma.problem.count({ where: { status: "exported" } }),
+    prisma.contest.count(),
   ]);
 
   const recentProblems = await prisma.problem.findMany({
@@ -29,6 +30,7 @@ export default async function DashboardPage() {
     { label: "Drafts", value: draftCount, icon: Clock, iconColor: "text-amber-400", bgColor: "bg-amber-500/12 border-amber-500/15", glowColor: "shadow-amber-500/5" },
     { label: "Ready", value: readyCount, icon: CheckCircle2, iconColor: "text-emerald-400", bgColor: "bg-emerald-500/12 border-emerald-500/15", glowColor: "shadow-emerald-500/5" },
     { label: "Exported", value: exportedCount, icon: Download, iconColor: "text-purple-400", bgColor: "bg-purple-500/12 border-purple-500/15", glowColor: "shadow-purple-500/5" },
+    { label: "Contests", value: totalContests, icon: Trophy, iconColor: "text-rose-400", bgColor: "bg-rose-500/12 border-rose-500/15", glowColor: "shadow-rose-500/5" },
   ];
 
   return (
@@ -39,7 +41,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Stats grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5 mb-8">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (

@@ -16,6 +16,7 @@ model User {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   problems  Problem[]
+  contests  Contest[]
 }
 
 model Problem {
@@ -28,6 +29,11 @@ model Problem {
   timeLimit   Float    @default(1.0) // seconds
   memoryLimit Int      @default(256) // MB
   statement   String   @default("") // Markdown + LaTeX
+  
+  // Statement format support
+  statementFormat String @default("markdown") // markdown, pdf, tex
+  statementPdf   Bytes? // uploaded PDF binary
+  statementTex   String? // uploaded or written TeX source
   
   // Feedback level
   feedbackLevel String @default("full") // full, partial, restricted
@@ -43,6 +49,7 @@ model Problem {
   testcases   TestCase[]
   subtasks    Subtask[]
   attachments Attachment[]
+  contestProblems ContestProblem[]
   
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -102,4 +109,50 @@ model Attachment {
   updatedAt   DateTime @updatedAt
 
   @@unique([problemId, filename])
+}
+
+model Contest {
+  id          String   @id @default(uuid())
+  name        String   @unique // short name for export directory
+  title       String
+  description String   @default("")
+  
+  tokenMode   String   @default("infinite") // infinite, finite, disabled
+  startTime   DateTime?
+  endTime     DateTime?
+  
+  problems    ContestProblem[]
+  users       ContestUser[]
+  
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ContestProblem {
+  id        String  @id @default(uuid())
+  order     Int     @default(0)
+  
+  contestId String
+  contest   Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  
+  problemId String
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  
+  @@unique([contestId, problemId])
+}
+
+model ContestUser {
+  id        String  @id @default(uuid())
+  username  String
+  password  String
+  firstName String  @default("")
+  lastName  String  @default("")
+  
+  contestId String
+  contest   Contest @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  
+  @@unique([contestId, username])
 }
