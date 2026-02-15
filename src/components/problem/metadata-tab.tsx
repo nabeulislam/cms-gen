@@ -55,7 +55,7 @@ export function MetadataTab({ problem, onUpdate }: MetadataTabProps) {
         <CardTitle>Problem Metadata</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="title">Title</Label>
@@ -70,31 +70,21 @@ export function MetadataTab({ problem, onUpdate }: MetadataTabProps) {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="taskType">Task Type</Label>
-              <Select
-                id="taskType"
-                name="taskType"
-                defaultValue={problem.taskType}
-                options={[
-                  { value: "Batch", label: "Batch" },
-                  { value: "OutputOnly", label: "Output Only" },
-                  { value: "Communication", label: "Communication" },
-                  { value: "TwoSteps", label: "Two Steps" },
-                ]}
-              />
+              <Select id="taskType" name="taskType" defaultValue={problem.taskType} options={[
+                { value: "Batch", label: "Batch" },
+                { value: "OutputOnly", label: "Output Only" },
+                { value: "Communication", label: "Communication" },
+                { value: "TwoSteps", label: "Two Steps" },
+              ]} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="scoreType">Score Type</Label>
-              <Select
-                id="scoreType"
-                name="scoreType"
-                defaultValue={problem.scoreType}
-                options={[
-                  { value: "ScoreTypeGroup", label: "Group Min" },
-                  { value: "ScoreTypeGroupMul", label: "Group Multiply" },
-                  { value: "ScoreTypeGroupThreshold", label: "Group Threshold" },
-                  { value: "ScoreTypeSum", label: "Sum" },
-                ]}
-              />
+              <Select id="scoreType" name="scoreType" defaultValue={problem.scoreType} options={[
+                { value: "ScoreTypeGroup", label: "Group Min" },
+                { value: "ScoreTypeGroupMul", label: "Group Multiply" },
+                { value: "ScoreTypeGroupThreshold", label: "Group Threshold" },
+                { value: "ScoreTypeSum", label: "Sum" },
+              ]} />
             </div>
           </div>
 
@@ -116,33 +106,23 @@ export function MetadataTab({ problem, onUpdate }: MetadataTabProps) {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="feedbackLevel">Feedback Level</Label>
-              <Select
-                id="feedbackLevel"
-                name="feedbackLevel"
-                defaultValue={problem.feedbackLevel}
-                options={[
-                  { value: "full", label: "Full" },
-                  { value: "partial", label: "Partial" },
-                  { value: "restricted", label: "Restricted" },
-                ]}
-              />
+              <Select id="feedbackLevel" name="feedbackLevel" defaultValue={problem.feedbackLevel} options={[
+                { value: "full", label: "Full" },
+                { value: "partial", label: "Partial" },
+                { value: "restricted", label: "Restricted" },
+              ]} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="status">Status</Label>
-              <Select
-                id="status"
-                name="status"
-                defaultValue={problem.status}
-                options={[
-                  { value: "draft", label: "Draft" },
-                  { value: "ready", label: "Ready" },
-                  { value: "exported", label: "Exported" },
-                ]}
-              />
+              <Select id="status" name="status" defaultValue={problem.status} options={[
+                { value: "draft", label: "Draft" },
+                { value: "ready", label: "Ready" },
+                { value: "exported", label: "Exported" },
+              ]} />
             </div>
           </div>
 
-          <div className="flex justify-end pt-4">
+          <div className="flex justify-end pt-4 border-t border-white/[0.06]">
             <Button type="submit" disabled={saving}>
               <Save className="mr-2 h-4 w-4" />
               {saving ? "Saving..." : "Save Metadata"}

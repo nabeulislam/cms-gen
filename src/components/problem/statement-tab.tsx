@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Save, Eye, Edit } from "lucide-react";
@@ -9,7 +9,7 @@ import dynamic from "next/dynamic";
 
 const MarkdownPreview = dynamic(() => import("@/components/editor/markdown-preview"), {
   ssr: false,
-  loading: () => <div className="p-4 text-gray-400">Loading preview...</div>,
+  loading: () => <div className="p-4 text-[#5a5e73]">Loading preview...</div>,
 });
 
 interface StatementTabProps {
@@ -44,7 +44,7 @@ export function StatementTab({ problem, onUpdate }: StatementTabProps) {
       <div className="flex items-center justify-between">
         <div className="flex gap-2">
           <Button
-            variant={showPreview ? "outline" : "default"}
+            variant={showPreview ? "ghost" : "secondary"}
             size="sm"
             onClick={() => setShowPreview(false)}
           >
@@ -52,7 +52,7 @@ export function StatementTab({ problem, onUpdate }: StatementTabProps) {
             Edit
           </Button>
           <Button
-            variant={showPreview ? "default" : "outline"}
+            variant={showPreview ? "secondary" : "ghost"}
             size="sm"
             onClick={() => setShowPreview(true)}
           >
@@ -74,22 +74,22 @@ export function StatementTab({ problem, onUpdate }: StatementTabProps) {
         </Card>
       ) : (
         <div className="grid grid-cols-2 gap-4 h-[600px]">
-          <Card className="flex flex-col">
-            <CardHeader className="py-3 px-4 border-b">
-              <CardTitle className="text-sm">Markdown + LaTeX</CardTitle>
+          <Card className="flex flex-col overflow-hidden">
+            <CardHeader className="py-3 px-4 border-b border-white/[0.06]">
+              <CardTitle className="text-xs uppercase tracking-wider text-[#5a5e73]">Markdown + LaTeX</CardTitle>
             </CardHeader>
             <CardContent className="flex-1 p-0">
               <textarea
                 value={statement}
                 onChange={(e) => setStatement(e.target.value)}
-                className="w-full h-full p-4 font-mono text-sm resize-none border-0 focus:outline-none"
+                className="w-full h-full p-4 font-mono text-sm resize-none border-0 bg-transparent text-[#f0f0f5] placeholder:text-[#5a5e73] focus:outline-none"
                 placeholder={"# Problem Title\n\nWrite your problem statement here.\n\nUse $x^2$ for inline math and $$\\sum_{i=1}^{n} a_i$$ for display math."}
               />
             </CardContent>
           </Card>
-          <Card className="flex flex-col">
-            <CardHeader className="py-3 px-4 border-b">
-              <CardTitle className="text-sm">Preview</CardTitle>
+          <Card className="flex flex-col overflow-hidden">
+            <CardHeader className="py-3 px-4 border-b border-white/[0.06]">
+              <CardTitle className="text-xs uppercase tracking-wider text-[#5a5e73]">Preview</CardTitle>
             </CardHeader>
             <CardContent className="flex-1 overflow-auto p-4 prose max-w-none">
               <MarkdownPreview content={statement} />

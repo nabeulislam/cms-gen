@@ -37,7 +37,7 @@ export function TabsList({ className, ...props }: React.HTMLAttributes<HTMLDivEl
   return (
     <div
       className={cn(
-        "inline-flex h-9 items-center justify-center rounded-lg bg-gray-100 p-1 text-gray-500",
+        "inline-flex h-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.06] p-1 text-[#5a5e73] backdrop-blur-sm",
         className
       )}
       {...props}
@@ -55,10 +55,10 @@ export function TabsTrigger({ value, className, ...props }: TabsTriggerProps) {
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all",
+        "inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200",
         activeTab === value
-          ? "bg-white text-gray-900 shadow"
-          : "hover:text-gray-900",
+          ? "bg-indigo-500/15 text-indigo-300 shadow-sm border border-indigo-500/20"
+          : "text-[#8b8fa3] hover:text-[#f0f0f5] hover:bg-white/[0.04] border border-transparent",
         className
       )}
       onClick={() => setActiveTab(value)}

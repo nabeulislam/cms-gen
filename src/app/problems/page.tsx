@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Plus, Search, Download, Trash2, Edit } from "lucide-react";
+import { Plus, Search, Download, Trash2, Edit, FileCode2 } from "lucide-react";
 import toast from "react-hot-toast";
 
 interface Problem {
@@ -83,11 +83,11 @@ export default function ProblemsPage() {
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6 lg:p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Problems</h1>
-          <p className="text-gray-500">Manage your CMS problems</p>
+          <h1 className="text-2xl font-bold text-[#f0f0f5] tracking-tight">Problems</h1>
+          <p className="text-[#5a5e73] mt-1">Manage your CMS problems</p>
         </div>
         <Link href="/problems/new">
           <Button>
@@ -97,9 +97,9 @@ export default function ProblemsPage() {
         </Link>
       </div>
 
-      <div className="mb-4">
+      <div className="mb-5">
         <div className="relative max-w-sm">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5a5e73]" />
           <Input
             placeholder="Search problems..."
             value={search}
@@ -110,11 +110,15 @@ export default function ProblemsPage() {
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-gray-500">Loading...</div>
+        <div className="text-center py-16">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-500/30 border-t-indigo-400 mx-auto mb-3" />
+          <p className="text-[#5a5e73] text-sm">Loading...</p>
+        </div>
       ) : problems.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-gray-500 mb-4">No problems found</p>
+          <CardContent className="py-16 text-center">
+            <FileCode2 className="mx-auto h-12 w-12 text-[#5a5e73]/40 mb-4" />
+            <p className="text-[#5a5e73] mb-4">No problems found</p>
             <Link href="/problems/new">
               <Button>Create your first problem</Button>
             </Link>
@@ -123,14 +127,14 @@ export default function ProblemsPage() {
       ) : (
         <div className="space-y-3">
           {problems.map((problem) => (
-            <Card key={problem.id} className="hover:shadow-md transition-shadow">
+            <Card key={problem.id} className="hover:border-white/[0.12] transition-all duration-200 group">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                       <Link
                         href={`/problems/${problem.id}/edit`}
-                        className="font-semibold text-gray-900 hover:text-blue-600"
+                        className="font-semibold text-[#f0f0f5] hover:text-indigo-300 transition-colors truncate"
                       >
                         {problem.title}
                       </Link>
@@ -141,13 +145,13 @@ export default function ProblemsPage() {
                         {problem.status}
                       </Badge>
                     </div>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-xs text-[#5a5e73]">
                       {problem.name} · {problem.timeLimit}s / {problem.memoryLimit}MB ·{" "}
                       {problem._count.testcases} tests · {problem._count.subtasks} subtasks ·{" "}
                       by {problem.author.name || problem.author.username}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1 ml-4 opacity-60 group-hover:opacity-100 transition-opacity">
                     <Link href={`/problems/${problem.id}/edit`}>
                       <Button variant="ghost" size="icon" title="Edit">
                         <Edit className="h-4 w-4" />
@@ -166,8 +170,9 @@ export default function ProblemsPage() {
                       size="icon"
                       title="Delete"
                       onClick={() => deleteProblem(problem.id)}
+                      className="hover:!text-red-400"
                     >
-                      <Trash2 className="h-4 w-4 text-red-500" />
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>

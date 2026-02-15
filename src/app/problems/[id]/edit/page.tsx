@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Download, Save } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { MetadataTab } from "@/components/problem/metadata-tab";
@@ -72,21 +72,29 @@ export default function ProblemEditPage({ params }: { params: Promise<{ id: stri
   }
 
   if (loading || !problem) {
-    return <div className="p-6 text-center text-gray-500">Loading...</div>;
+    return (
+      <div className="flex items-center justify-center h-full">
+        <div className="text-center">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-500/30 border-t-indigo-400 mx-auto mb-3" />
+          <p className="text-[#5a5e73] text-sm">Loading problem...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6 lg:p-8">
+      {/* Header */}
       <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 min-w-0">
           <Link href="/problems">
             <Button variant="ghost" size="icon">
               <ArrowLeft className="h-4 w-4" />
             </Button>
           </Link>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-gray-900">{problem.title}</h1>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl font-bold text-[#f0f0f5] tracking-tight truncate">{problem.title}</h1>
               <Badge>{problem.taskType}</Badge>
               <Badge variant={
                 problem.status === "ready" ? "success" :
@@ -95,23 +103,22 @@ export default function ProblemEditPage({ params }: { params: Promise<{ id: stri
                 {problem.status}
               </Badge>
             </div>
-            <p className="text-gray-500">{problem.name}</p>
+            <p className="text-sm text-[#5a5e73] mt-0.5">{problem.name}</p>
           </div>
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={exportProblem}>
-            <Download className="mr-2 h-4 w-4" />
-            Export ZIP
-          </Button>
-        </div>
+        <Button variant="outline" onClick={exportProblem}>
+          <Download className="mr-2 h-4 w-4" />
+          Export ZIP
+        </Button>
       </div>
 
+      {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} defaultValue="metadata">
-        <TabsList className="mb-4">
+        <TabsList className="mb-5">
           <TabsTrigger value="metadata">Metadata</TabsTrigger>
           <TabsTrigger value="statement">Statement</TabsTrigger>
           <TabsTrigger value="testcases">
-            Test Cases ({problem.testcases.length})
+            Tests ({problem.testcases.length})
           </TabsTrigger>
           <TabsTrigger value="code">
             Code ({problem.attachments.length})
@@ -121,15 +128,12 @@ export default function ProblemEditPage({ params }: { params: Promise<{ id: stri
         <TabsContent value="metadata">
           <MetadataTab problem={problem} onUpdate={fetchProblem} />
         </TabsContent>
-
         <TabsContent value="statement">
           <StatementTab problem={problem} onUpdate={fetchProblem} />
         </TabsContent>
-
         <TabsContent value="testcases">
           <TestCasesTab problem={problem} onUpdate={fetchProblem} />
         </TabsContent>
-
         <TabsContent value="code">
           <CodeTab problem={problem} onUpdate={fetchProblem} />
         </TabsContent>

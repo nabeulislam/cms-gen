@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FileCode2 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -37,19 +36,24 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-lg bg-blue-100">
-            <FileCode2 className="h-6 w-6 text-blue-600" />
+    <div className="flex min-h-screen items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        {/* Glass card */}
+        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] backdrop-blur-2xl shadow-2xl shadow-black/30 p-8">
+          {/* Logo */}
+          <div className="text-center mb-8">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/15 border border-indigo-500/20 shadow-lg shadow-indigo-500/10">
+              <FileCode2 className="h-7 w-7 text-indigo-400" />
+            </div>
+            <h1 className="text-2xl font-bold text-[#f0f0f5] tracking-tight">
+              CMS <span className="text-indigo-400">Gen</span>
+            </h1>
+            <p className="text-sm text-[#5a5e73] mt-1">
+              Sign in to create and export CMS problems
+            </p>
           </div>
-          <CardTitle className="text-2xl">CMS Problem Generator</CardTitle>
-          <CardDescription>
-            Sign in to create and export CMS problems
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="username">Username</Label>
               <Input
@@ -57,6 +61,7 @@ export default function LoginPage() {
                 name="username"
                 placeholder="Enter your username"
                 required
+                autoFocus
               />
             </div>
             <div className="space-y-2">
@@ -69,12 +74,23 @@ export default function LoginPage() {
                 required
               />
             </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Signing in..." : "Sign In"}
+            <Button type="submit" className="w-full h-10" disabled={loading}>
+              {loading ? (
+                <span className="flex items-center gap-2">
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  Signing in...
+                </span>
+              ) : (
+                "Sign In"
+              )}
             </Button>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+
+        <p className="text-center text-xs text-[#5a5e73] mt-4">
+          CMS Problem Generator · Contest Management System
+        </p>
+      </div>
     </div>
   );
 }
